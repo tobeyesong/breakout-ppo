@@ -7,3 +7,5 @@ tqdm
 matplotlib
 seaborn
 pandas
+tensorboard
+opencv-python

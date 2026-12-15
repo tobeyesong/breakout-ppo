@@ -111,3 +111,6 @@ __pycache__/
 
 # OS junk
 .DS_Store
+
+# Local evaluation reports
+/reports/
