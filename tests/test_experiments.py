@@ -85,7 +85,18 @@ class ExportTest(unittest.TestCase):
         block = html.split('id="scalars" type="application/json">')[1].split("</script>")[0]
         self.assertEqual(json.loads(block), {"reward": [[1, 1.7], [2, 2.5]]})
         self.assertNotIn("123456789", html)
+        self.assertNotIn("100-episode evaluation", html)
+        self.assertNotIn("341.99 points", html)
         self.assertIn("2.50 final", exporter.preview(data["reward"]))
+
+    def test_reference_evaluation_is_exclusive_to_original_data(self):
+        original = exporter.REPORT.read_text(encoding="utf-8")
+        series = json.loads(original.split('id="scalars" type="application/json">')[1].split("</script>")[0])
+        self.assertEqual(exporter.render(series), original)
+        self.assertIn("341.99 points", original)
+        self.assertIn(f"{series['reward'][-1][1]:.2f} covers recent episodes", original)
+        series["reward"][0][1] += 1
+        self.assertNotIn("341.99 points", exporter.render(series))
 
     def test_insufficient_data(self):
         events = Mock()

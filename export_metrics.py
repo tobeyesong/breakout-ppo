@@ -32,12 +32,15 @@ def extract(events):
 
 
 def render(series):
-    # The checked-in example doubles as the template. Only the data block changes.
+    # The checked-in example doubles as the template. Its evaluation belongs to one run.
     template = REPORT.read_text(encoding="utf-8")
     marker = '<script id="scalars" type="application/json">'
     before, data = template.split(marker, 1)
-    _, after = data.split("</script>", 1)
+    reference, after = data.split("</script>", 1)
     payload = json.dumps(series, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
+    if payload != reference and '<section class="evidence"' in before:
+        prefix, section = before.split('<section class="evidence"', 1)
+        before = prefix + section.split("</section>", 1)[1].lstrip()
     return before + marker + payload + "</script>" + after
 
 
